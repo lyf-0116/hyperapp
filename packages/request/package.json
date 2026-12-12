@@ -1,0 +1,17 @@
+{
+  "name": "@hyperapp/request",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "description": "Race-safe fetch effects: only the latest request dispatches.",
+  "repository": "https://github.com/jorgebucaran/hyperapp/tree/main/packages/request",
+  "license": "MIT",
+  "keywords": [
+    "hyperapp",
+    "fetch",
+    "request",
+    "http",
+    "async",
+    "race"
+  ]
+}

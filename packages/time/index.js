@@ -1,5 +1,7 @@
-const timeout = (dispatch, props) =>
-  setTimeout(() => dispatch(props.action), props.delay)
+const timeout = (dispatch, props) => {
+  const id = setTimeout(() => dispatch(props.action), props.delay)
+  return () => clearTimeout(id)
+}
 
 const interval = (dispatch, props) => {
   const id = setInterval(() => {

@@ -7,6 +7,10 @@ var SVG_NS = "http://www.w3.org/2000/svg"
 var id = (a) => a
 var map = EMPTY_ARR.map
 var isArray = Array.isArray
+var enqueue =
+  typeof requestAnimationFrame !== "undefined"
+    ? requestAnimationFrame
+    : setTimeout
 
 var createClass = (obj) => {
   var out = ""
@@ -36,29 +40,33 @@ var shouldRestart = (a, b) => {
   }
 }
 
-var patchSubs = (oldSubs, newSubs = EMPTY_ARR, dispatch) => {
-  for (
-    var subs = [], i = 0, oldSub, newSub;
-    i < oldSubs.length || i < newSubs.length;
-    i++
-  ) {
+var patchSubs = (oldSubs, newSubs, dispatch) => {
+  newSubs = newSubs || EMPTY_ARR
+
+  var subs = new Array(newSubs.length)
+
+  for (var i = 0, oldSub, newSub; i < newSubs.length; i++) {
     oldSub = oldSubs[i]
     newSub = newSubs[i]
 
-    subs.push(
-      newSub && newSub !== true
-        ? !oldSub ||
-          newSub[0] !== oldSub[0] ||
-          shouldRestart(newSub[1], oldSub[1])
-          ? [
-              newSub[0],
-              newSub[1],
-              (oldSub && oldSub[2](), newSub[0](dispatch, newSub[1])),
-            ]
-          : oldSub
-        : oldSub && oldSub[2]()
-    )
+    if (!newSub || newSub === true) {
+      if (oldSub) oldSub[2]()
+    } else if (
+      !oldSub ||
+      newSub[0] !== oldSub[0] ||
+      shouldRestart(newSub[1], oldSub[1])
+    ) {
+      if (oldSub) oldSub[2]()
+      subs[i] = [newSub[0], newSub[1], newSub[0](dispatch, newSub[1])]
+    } else {
+      subs[i] = oldSub
+    }
   }
+
+  for (i = newSubs.length; i < oldSubs.length; i++) {
+    if (oldSubs[i]) oldSubs[i][2]()
+  }
+
   return subs
 }
 
@@ -374,21 +382,28 @@ export var app = ({
 
   var update = (newState) => {
     if (state !== newState) {
-      if ((state = newState) == null) dispatch = subscriptions = render = id
-      if (subscriptions) subs = patchSubs(subs, subscriptions(state), dispatch)
-      if (view && !busy) requestAnimationFrame(render, (busy = true))
+      if ((state = newState) == null) {
+        patchSubs(subs, EMPTY_ARR, dispatch)
+        subs = EMPTY_ARR
+        dispatch = subscriptions = render = id
+      } else {
+        if (subscriptions) subs = patchSubs(subs, subscriptions(state), dispatch)
+        if (view && !busy) enqueue(render, (busy = true))
+      }
     }
   }
 
-  var render = () =>
-    (node = patch(
+  var render = () => {
+    if (state == null) return
+    busy = false
+    node = patch(
       node.parentNode,
       node,
       vdom,
       (vdom = view(state)),
-      listener,
-      (busy = false)
-    ))
+      listener
+    )
+  }
 
   var listener = function (event) {
     dispatch(this.events[event.type], event)

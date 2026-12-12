@@ -21,13 +21,15 @@
     "ui"
   ],
   "scripts": {
-    "test": "c8 twist tests/*.js",
+    "test": "c8 twist tests/index.test.js tests/subscriptions.test.js tests/render.test.js tests/request.test.js tests/performance.test.js tests/verify.test.js",
+    "test:timers": "twist tests/timers.test.js",
     "info": "node --print \"('$pkg' ? '@$npm_package_name/$pkg@' : '') + require('./${pkg:+packages/$pkg/}package').version\"",
     "deploy": "npm test && git commit --all --message $tag && git tag --sign $tag --message $tag && git push && git push --tags",
     "release": "tag=$(npm run --silent info) npm run deploy && cd ./${pkg:+packages/$pkg} && npm publish --access public"
   },
   "devDependencies": {
-    "twist": "*",
-    "c8": "*"
+    "c8": "*",
+    "jsdom": "^29.1.1",
+    "twist": "*"
   }
 }

@@ -51,7 +51,9 @@ app({
 
 ### Subscriptions Array Format
 
-Hyperapp expects the subscriptions array to be of a fixed size with each entry being either a boolean value or a particular subscription function that stays in the same array position. Using dynamic arrays won't work. Inlining subscription functions also won't work because they would just reset on every state change.
+Each entry is either a boolean value or a subscription that stays in the same array position. Inactive (`false`/`null`) slots and slots removed when the array shrinks are cleaned up: their unsubscribe function runs exactly once and no stale entries are retained, so repeatedly mounting and unmounting a page cannot accumulate timers or listeners. Inlining subscription functions still resets them on every state change, so keep subscriber identities stable.
+
+Destroying the app by dispatching `null` as the next state tears down every active subscription before the instance stops.
 
 ### Subscription Lifecycle
 

@@ -177,6 +177,10 @@ Hyperapp uses it to determine how to efficiently update the actual DOM. The virt
 
 We've already seen how [`h()`](../api/h.md), [`text()`](../api/text.md), and [`memo()`](../api/memo.md) all return different types of VNodes.
 
+### Batching
+
+State updates are scheduled, not rendered immediately. Any number of dispatches that happen within the same task — for example the three field updates fired by one event handler — are coalesced into a single render on the next animation frame. The view therefore runs once against the final state, and intermediate states are never painted, so the interface cannot flash a half-applied frame. Where `requestAnimationFrame` is unavailable, a timer-based fallback is used instead.
+
 ### Patching the DOM
 
 When Hyperapp is ready to update the DOM it will do so starting at the element that corresponds to the root VNode of the [top-level view](#top-level-view). Hyperapp checks if there were changes made to that VNode representing that element. If so, the element gets rerendered the process repeats recursively for every child of that VNode.

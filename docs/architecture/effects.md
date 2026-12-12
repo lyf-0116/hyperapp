@@ -246,3 +246,16 @@ app({
   node: document.querySelector("main"),
 })
 ```
+
+## Out-of-Order Responses
+
+Asynchronous effects such as HTTP requests can resolve in a different order than they were started. A response from an older request that arrives late must not overwrite the result of a newer one. The `@hyperapp/request` package handles this by tagging every request for a given `key` with a monotonically increasing token: only the effect holding the latest token is allowed to dispatch, so stale responses are discarded automatically.
+
+```js
+import { request } from "@hyperapp/request"
+
+const Load = (state, id) => [
+  { ...state, loading: true },
+  request({ key: "resource", url: `/api/${id}`, action: Got, error: Failed }),
+]
+```
